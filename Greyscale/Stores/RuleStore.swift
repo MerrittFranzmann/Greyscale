@@ -48,7 +48,7 @@ final class RuleStore: ObservableObject {
         save()
     }
 
-    static func defaultURL() -> URL {
+    nonisolated static func defaultURL() -> URL {
         let appSupport = try! FileManager.default.url(for: .applicationSupportDirectory,
                                                       in: .userDomainMask,
                                                       appropriateFor: nil,
