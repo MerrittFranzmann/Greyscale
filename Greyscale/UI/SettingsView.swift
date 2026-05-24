@@ -6,9 +6,12 @@ struct SettingsView: View {
             RulesTab()
                 .tabItem { Label("Rules", systemImage: "list.bullet") }
             GeneralTab()
-                .tabItem { Label("General", systemImage: "gear") }
+                .tabItem { Label("General", systemImage: "gearshape") }
         }
-        .frame(width: 680, height: 480)
+        .frame(
+            minWidth: 640, idealWidth: 760, maxWidth: .infinity,
+            minHeight: 460, idealHeight: 540, maxHeight: .infinity
+        )
         .padding(20)
     }
 }

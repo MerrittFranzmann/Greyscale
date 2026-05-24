@@ -13,6 +13,7 @@
 		3FDAA55633829808B7FF4E3A /* WiFiWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B73C12574F817B2A4456AE0 /* WiFiWatcher.swift */; };
 		450B71FA3B7A6E502840A10E /* LaunchAtLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24EEA442436E6476DFA36D62 /* LaunchAtLogin.swift */; };
 		48A732A1E7ABABB30C0FE68C /* RuleEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38901F49FD81F285E50FD141 /* RuleEditor.swift */; };
+		5E22FB7AA76BAF81A4521060 /* SSIDSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CE547C2BF0D2F8A03EBDCFF /* SSIDSelector.swift */; };
 		6363406A511606FEA8AB779F /* StateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7006F490DEF4DDB0DDE3D9ED /* StateStore.swift */; };
 		7A9B49A4151565141BFC1FE5 /* GrayscaleStateReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E52540D3E749237CD6EE43 /* GrayscaleStateReader.swift */; };
 		812E10EAE26DA2F811FF413D /* GreyscaleCore in Frameworks */ = {isa = PBXBuildFile; productRef = 25BF0E32EA0FEC9FC5ABE124 /* GreyscaleCore */; };
@@ -36,6 +37,7 @@
 		25B9006A0AB77CFEFAA141C9 /* Greyscale.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Greyscale.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		323505604312DB936F69A8CF /* GeneralTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralTab.swift; sourceTree = "<group>"; };
 		38901F49FD81F285E50FD141 /* RuleEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleEditor.swift; sourceTree = "<group>"; };
+		4CE547C2BF0D2F8A03EBDCFF /* SSIDSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSIDSelector.swift; sourceTree = "<group>"; };
 		4D18B2917A64EB1D80E99F2B /* RuleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleStore.swift; sourceTree = "<group>"; };
 		51DB584D6465A940C568D12C /* TimeTicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeTicker.swift; sourceTree = "<group>"; };
 		56B86F7524AC02A0A4421E86 /* ShortcutRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutRunner.swift; sourceTree = "<group>"; };
@@ -157,6 +159,7 @@
 				38901F49FD81F285E50FD141 /* RuleEditor.swift */,
 				ED2ECE1FD2AB7158DD4DD134 /* RulesTab.swift */,
 				7E79A77A9EA7002339C7D12D /* SettingsView.swift */,
+				4CE547C2BF0D2F8A03EBDCFF /* SSIDSelector.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -237,6 +240,7 @@
 				48A732A1E7ABABB30C0FE68C /* RuleEditor.swift in Sources */,
 				CD6872033F666B411F8CC0B9 /* RuleStore.swift in Sources */,
 				A81A0CD9B660623D95A53693 /* RulesTab.swift in Sources */,
+				5E22FB7AA76BAF81A4521060 /* SSIDSelector.swift in Sources */,
 				88C3842FA92656971DFE1408 /* SettingsView.swift in Sources */,
 				0DE9F54F5742B247787ADF8A /* ShortcutRunner.swift in Sources */,
 				6363406A511606FEA8AB779F /* StateStore.swift in Sources */,

@@ -8,7 +8,10 @@ struct MenuBarView: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Text(statusText()).disabled(true)
+        Text(primaryStatus)
+            .disabled(true)
+        Text(secondaryStatus)
+            .disabled(true)
 
         Divider()
 
@@ -26,10 +29,9 @@ struct MenuBarView: View {
                     Button {
                         ruleStore.toggle(rule.id)
                     } label: {
-                        HStack {
-                            if rule.isEnabled {
-                                Image(systemName: "checkmark")
-                            }
+                        if rule.isEnabled {
+                            Label(rule.name, systemImage: "checkmark")
+                        } else {
                             Text(rule.name)
                         }
                     }
@@ -46,14 +48,17 @@ struct MenuBarView: View {
             .keyboardShortcut("q")
     }
 
-    private func statusText() -> String {
-        let state = reader.isOn ? "On" : "Off"
+    private var primaryStatus: String {
+        "Greyscale \u{2014} Filter \(reader.isOn ? "On" : "Off")"
+    }
+
+    private var secondaryStatus: String {
         if filterController.manualOverrideActive {
-            return "Greyscale — \(state) (manual override)"
+            return "Manual override"
         }
         if let rule = filterController.lastMatchingRuleName {
-            return "Greyscale — \(state) (rule: \(rule))"
+            return "Matching rule: \(rule)"
         }
-        return "Greyscale — \(state) (no rule matching)"
+        return "No rule matching"
     }
 }

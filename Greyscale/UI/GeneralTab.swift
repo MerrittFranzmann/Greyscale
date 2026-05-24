@@ -12,68 +12,118 @@ struct GeneralTab: View {
     var body: some View {
         Form {
             Section("Permissions") {
-                statusRow(
-                    title: "Location (needed to read Wi-Fi name)",
-                    isOk: permissions.locationGranted,
-                    actionLabel: "Request",
-                    action: { permissions.requestLocation() }
-                )
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        StatusIcon(state: permissions.locationGranted ? .ok : .error)
+                        Text(permissions.locationGranted ? "Granted" : "Not granted")
+                            .foregroundStyle(.secondary)
+                        if !permissions.locationGranted {
+                            Button("Request…") { permissions.requestLocation() }
+                                .controlSize(.small)
+                        }
+                    }
+                } label: {
+                    Text("Location")
+                    Text("Required to read your current Wi-Fi network name.")
+                }
             }
 
-            Section("Apple Shortcuts") {
-                Text("Create two Shortcuts in the Shortcuts app that turn the Color Filter on and off, then pick them here.")
-                    .font(.caption).foregroundStyle(.secondary)
+            Section {
+                LabeledContent("Turn on") {
+                    HStack(spacing: 8) {
+                        shortcutPicker(selection: $settings.shortcutOnName)
+                        availabilityBadge(for: settings.shortcutOnName)
+                        Button("Test") { _ = runner.run(settings.shortcutOnName) }
+                            .controlSize(.small)
+                            .disabled(!runner.availableShortcuts.contains(settings.shortcutOnName))
+                            .help("Run the \u{201C}on\u{201D} shortcut now")
+                    }
+                }
 
-                LabeledContent("Turn on shortcut") {
-                    shortcutPicker(selection: $settings.shortcutOnName)
+                LabeledContent("Turn off") {
+                    HStack(spacing: 8) {
+                        shortcutPicker(selection: $settings.shortcutOffName)
+                        availabilityBadge(for: settings.shortcutOffName)
+                        Button("Test") { _ = runner.run(settings.shortcutOffName) }
+                            .controlSize(.small)
+                            .disabled(!runner.availableShortcuts.contains(settings.shortcutOffName))
+                            .help("Run the \u{201C}off\u{201D} shortcut now")
+                    }
                 }
-                LabeledContent("Turn off shortcut") {
-                    shortcutPicker(selection: $settings.shortcutOffName)
-                }
+
                 HStack {
-                    Button("Refresh list") {
+                    Button {
                         Task { await runner.refreshList() }
+                    } label: {
+                        Label("Refresh list", systemImage: "arrow.clockwise")
                     }
-                    Button("Open Shortcuts app") {
-                        NSWorkspace.shared.open(URL(string: "shortcuts://")!)
-                    }
-                    Spacer()
-                    Button("Test on") { _ = runner.run(settings.shortcutOnName) }
-                    Button("Test off") { _ = runner.run(settings.shortcutOffName) }
-                }
+                    .controlSize(.small)
 
-                shortcutAvailabilityRow(name: settings.shortcutOnName, label: "On")
-                shortcutAvailabilityRow(name: settings.shortcutOffName, label: "Off")
+                    Button {
+                        if let url = URL(string: "shortcuts://") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    } label: {
+                        Label("Open Shortcuts", systemImage: "arrow.up.right.square")
+                    }
+                    .controlSize(.small)
+
+                    Spacer()
+                }
+            } header: {
+                Text("Apple Shortcuts")
+            } footer: {
+                Text("Create two Shortcuts that toggle the macOS Color Filter on and off, then pick them above.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
-            Section("State") {
-                HStack {
-                    Image(systemName: reader.isOn ? "circle.fill" : "circle")
-                    Text("Filter is currently \(reader.isOn ? "ON" : "OFF")")
-                    Spacer()
-                    Button("Re-read") { reader.refresh() }
+            Section("Filter state") {
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        StatusIcon(state: reader.isOn ? .ok : .neutral)
+                        Text(reader.isOn ? "On" : "Off")
+                            .foregroundStyle(.secondary)
+                        Button {
+                            reader.refresh()
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                        .buttonStyle(.borderless)
+                        .controlSize(.small)
+                        .help("Re-read the current Color Filter state")
+                        .accessibilityLabel("Re-read filter state")
+                    }
+                } label: {
+                    Text("Color Filter")
                 }
             }
 
             Section("Behavior") {
                 Toggle("Auto-disable filter when no rule matches",
                        isOn: $settings.autoDisableEnabled)
-                Button("Reset manual override") {
-                    filterController.resetState()
+
+                LabeledContent("Manual override") {
+                    Button("Reset") { filterController.resetState() }
+                        .controlSize(.small)
+                        .disabled(!filterController.manualOverrideActive)
+                        .help("Clear any manual on/off override so rules take effect again")
                 }
             }
 
-            Section("Launch at login") {
+            Section {
                 LaunchAtLoginToggle()
             }
         }
-        .padding(.trailing, 8)
+        .formStyle(.grouped)
     }
 
     @ViewBuilder
     private func shortcutPicker(selection: Binding<String>) -> some View {
         if runner.availableShortcuts.isEmpty {
             TextField("Shortcut name", text: selection)
+                .textFieldStyle(.roundedBorder)
+                .frame(minWidth: 200)
         } else {
             Picker("", selection: selection) {
                 if !runner.availableShortcuts.contains(selection.wrappedValue) {
@@ -84,28 +134,48 @@ struct GeneralTab: View {
                 }
             }
             .labelsHidden()
+            .pickerStyle(.menu)
+            .frame(minWidth: 200)
         }
     }
 
     @ViewBuilder
-    private func shortcutAvailabilityRow(name: String, label: String) -> some View {
+    private func availabilityBadge(for name: String) -> some View {
         let exists = runner.availableShortcuts.contains(name)
-        HStack {
-            Image(systemName: exists ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .foregroundStyle(exists ? Color.green : Color.orange)
-            Text("\(label): \"\(name)\" \(exists ? "found" : "not found in Shortcuts")")
-                .font(.caption)
+        StatusIcon(state: exists ? .ok : .warning)
+            .help(exists ? "Found in Shortcuts" : "Not found in Shortcuts")
+            .accessibilityLabel(exists ? "Available" : "Not found in Shortcuts")
+    }
+}
+
+enum StatusState {
+    case ok, warning, error, neutral
+
+    var symbol: String {
+        switch self {
+        case .ok: return "checkmark.circle.fill"
+        case .warning: return "exclamationmark.triangle.fill"
+        case .error: return "xmark.circle.fill"
+        case .neutral: return "circle"
         }
     }
 
-    @ViewBuilder
-    private func statusRow(title: String, isOk: Bool, actionLabel: String, action: @escaping () -> Void) -> some View {
-        HStack {
-            Image(systemName: isOk ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .foregroundStyle(isOk ? Color.green : Color.red)
-            Text(title)
-            Spacer()
-            if !isOk { Button(actionLabel, action: action) }
+    var color: Color {
+        switch self {
+        case .ok: return .green
+        case .warning: return .orange
+        case .error: return .red
+        case .neutral: return .secondary
         }
+    }
+}
+
+struct StatusIcon: View {
+    let state: StatusState
+    var body: some View {
+        Image(systemName: state.symbol)
+            .foregroundStyle(state.color)
+            .imageScale(.medium)
+            .accessibilityHidden(true)
     }
 }
