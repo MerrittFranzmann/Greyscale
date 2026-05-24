@@ -1,0 +1,13 @@
+.DS_Store
+build/
+DerivedData/
+*.xcuserstate
+*.xcuserdatad/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+.swiftpm/
+GreyscaleCore/.build/
+GreyscaleCore/.swiftpm/
+*.xcarchive
+*.dmg
+*.app.zip

@@ -1,0 +1,55 @@
+name: Greyscale
+options:
+  bundleIdPrefix: net.onehope
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+packages:
+  GreyscaleCore:
+    path: GreyscaleCore
+
+targets:
+  Greyscale:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Greyscale
+        excludes:
+          - Resources
+    resources:
+      - path: Greyscale/Resources
+        excludes:
+          - Info.plist
+          - Greyscale.entitlements
+    dependencies:
+      - package: GreyscaleCore
+        product: GreyscaleCore
+    info:
+      path: Greyscale/Resources/Info.plist
+      properties:
+        CFBundleName: Greyscale
+        CFBundleDisplayName: Greyscale
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "14.0"
+        LSUIElement: true
+        NSLocationWhenInUseUsageDescription: "Greyscale needs your location only to read your current Wi-Fi network name. Your location is never stored, sent, or used for any other purpose."
+    entitlements:
+      path: Greyscale/Resources/Greyscale.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.onehope.Greyscale
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Developer ID Application"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        SWIFT_VERSION: "5.10"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
