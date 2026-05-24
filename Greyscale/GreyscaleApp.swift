@@ -9,9 +9,9 @@ struct GreyscaleApp: App {
             MenuBarView()
                 .environmentObject(appDelegate.ruleStore)
                 .environmentObject(appDelegate.filterController)
+                .environmentObject(appDelegate.reader)
         } label: {
-            Image(systemName: appDelegate.filterController.modeled
-                  ? "circle.fill" : "circle")
+            Image(systemName: appDelegate.reader.isOn ? "circle.fill" : "circle")
         }
         .menuBarExtraStyle(.menu)
 
@@ -20,7 +20,9 @@ struct GreyscaleApp: App {
                 .environmentObject(appDelegate.ruleStore)
                 .environmentObject(appDelegate.filterController)
                 .environmentObject(appDelegate.permissions)
-                .environmentObject(appDelegate.poster)
+                .environmentObject(appDelegate.settings)
+                .environmentObject(appDelegate.runner)
+                .environmentObject(appDelegate.reader)
                 .environmentObject(appDelegate.wifi)
         }
     }

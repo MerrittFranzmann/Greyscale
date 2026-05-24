@@ -4,6 +4,7 @@ import GreyscaleCore
 struct MenuBarView: View {
     @EnvironmentObject var ruleStore: RuleStore
     @EnvironmentObject var filterController: FilterController
+    @EnvironmentObject var reader: GrayscaleStateReader
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
@@ -11,7 +12,7 @@ struct MenuBarView: View {
 
         Divider()
 
-        Button(filterController.modeled ? "Turn Filter Off" : "Turn Filter On") {
+        Button(reader.isOn ? "Turn Filter Off" : "Turn Filter On") {
             filterController.userToggledManually()
         }
 
@@ -46,7 +47,7 @@ struct MenuBarView: View {
     }
 
     private func statusText() -> String {
-        let state = filterController.modeled ? "On" : "Off"
+        let state = reader.isOn ? "On" : "Off"
         if filterController.manualOverrideActive {
             return "Greyscale — \(state) (manual override)"
         }

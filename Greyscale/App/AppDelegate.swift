@@ -7,34 +7,24 @@ import GreyscaleCore
 final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     let stateStore = StateStore()
     let ruleStore = RuleStore()
+    let settings = AppSettings()
     let permissions = PermissionsHelper()
     let wifi = WiFiWatcher()
     let timeTicker = TimeTicker()
-    let poster = ShortcutPoster()
-    lazy var observer = ShortcutObserver(poster: poster)
+    let runner = ShortcutRunner()
+    let reader = GrayscaleStateReader()
     lazy var context = ContextMonitor(wifi: wifi, timer: timeTicker)
-    lazy var filterController = FilterController(store: stateStore, poster: poster, ruleStore: ruleStore)
+    lazy var filterController = FilterController(
+        store: stateStore,
+        settings: settings,
+        runner: runner,
+        reader: reader,
+        ruleStore: ruleStore
+    )
 
     private var cancellables: Set<AnyCancellable> = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Watch the user-defaults symbolic hotkeys for changes.
-        DistributedNotificationCenter.default().addObserver(
-            forName: NSNotification.Name("com.apple.symbolichotkeys.changed"),
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in self?.poster.reload() }
-        }
-
-        observer.start()
-
-        observer.manualPressDetected
-            .sink { [weak self] in
-                Task { @MainActor in self?.filterController.detectedManualShortcutPress() }
-            }
-            .store(in: &cancellables)
-
         context.$context
             .sink { [weak self] ctx in
                 Task { @MainActor in self?.filterController.evaluate(context: ctx) }

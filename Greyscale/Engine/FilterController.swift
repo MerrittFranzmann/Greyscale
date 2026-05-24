@@ -4,24 +4,42 @@ import GreyscaleCore
 
 @MainActor
 final class FilterController: ObservableObject {
-    @Published private(set) var modeled: Bool
     @Published private(set) var manualOverrideActive: Bool
-    @Published var autoDisableEnabled: Bool = true
     @Published private(set) var lastMatchingRuleName: String? = nil
 
+    /// Real grayscale state, mirrored from `reader`.
+    var isFilterOn: Bool { reader.isOn }
+
     private let store: StateStore
-    private let poster: ShortcutPoster
+    private let settings: AppSettings
+    private let runner: ShortcutRunner
+    private let reader: GrayscaleStateReader
     private let ruleStore: RuleStore
+
     private var lastDesired: Bool
     private var debounceWorkItem: DispatchWorkItem?
+    private var cancellables: Set<AnyCancellable> = []
 
-    init(store: StateStore, poster: ShortcutPoster, ruleStore: RuleStore) {
+    init(store: StateStore,
+         settings: AppSettings,
+         runner: ShortcutRunner,
+         reader: GrayscaleStateReader,
+         ruleStore: RuleStore) {
         self.store = store
-        self.poster = poster
+        self.settings = settings
+        self.runner = runner
+        self.reader = reader
         self.ruleStore = ruleStore
-        self.modeled = store.state.modeledFilterState
         self.manualOverrideActive = store.state.manualOverrideActive
         self.lastDesired = store.state.lastDesiredState
+
+        // Detect external (user) toggles by watching the reader.
+        reader.$isOn
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                Task { @MainActor in self?.onReaderChanged() }
+            }
+            .store(in: &cancellables)
     }
 
     /// Re-evaluate against a new context. Debounced 250ms.
@@ -42,17 +60,16 @@ final class FilterController: ObservableObject {
 
         let input = FilterDecisionInput(
             desired: desired,
-            modeled: modeled,
+            modeled: reader.isOn,
             lastDesired: lastDesired,
             manualOverride: manualOverrideActive,
-            autoDisableEnabled: autoDisableEnabled
+            autoDisableEnabled: settings.autoDisableEnabled
         )
         let out = FilterDecision.decide(input)
 
         if out.shouldToggle {
-            _ = poster.postToggle()
+            applyState(out.newModeled)
         }
-        modeled = out.newModeled
         lastDesired = out.newLastDesired
         manualOverrideActive = out.newManualOverride
         persist()
@@ -60,15 +77,8 @@ final class FilterController: ObservableObject {
 
     /// User pressed the menu bar toggle.
     func userToggledManually() {
-        _ = poster.postToggle()
-        modeled.toggle()
-        manualOverrideActive = true
-        persist()
-    }
-
-    /// Detected by ShortcutObserver — system shortcut pressed directly.
-    func detectedManualShortcutPress() {
-        modeled.toggle()
+        let newState = !reader.isOn
+        applyState(newState)
         manualOverrideActive = true
         persist()
     }
@@ -79,9 +89,29 @@ final class FilterController: ObservableObject {
         persist()
     }
 
+    /// Drive the real state by running the appropriate shortcut.
+    private func applyState(_ on: Bool) {
+        let name = on ? settings.shortcutOnName : settings.shortcutOffName
+        _ = runner.run(name)
+        // Give the system a moment to apply, then refresh.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            Task { @MainActor in self?.reader.refresh() }
+        }
+    }
+
+    /// State changed externally (user) — detect by checking that we didn't just run a shortcut.
+    private func onReaderChanged() {
+        if let last = runner.lastRunAt, Date().timeIntervalSince(last) < 2.0 {
+            // Likely caused by our own run; ignore.
+            return
+        }
+        manualOverrideActive = true
+        persist()
+    }
+
     private func persist() {
         store.update { s in
-            s.modeledFilterState = modeled
+            s.modeledFilterState = reader.isOn
             s.lastDesiredState = lastDesired
             s.manualOverrideActive = manualOverrideActive
         }

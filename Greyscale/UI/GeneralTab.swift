@@ -1,20 +1,17 @@
 import SwiftUI
+import AppKit
 import GreyscaleCore
 
 struct GeneralTab: View {
     @EnvironmentObject var permissions: PermissionsHelper
-    @EnvironmentObject var poster: ShortcutPoster
+    @EnvironmentObject var settings: AppSettings
+    @EnvironmentObject var runner: ShortcutRunner
+    @EnvironmentObject var reader: GrayscaleStateReader
     @EnvironmentObject var filterController: FilterController
 
     var body: some View {
         Form {
             Section("Permissions") {
-                statusRow(
-                    title: "Accessibility",
-                    isOk: permissions.accessibilityGranted,
-                    actionLabel: "Open System Settings",
-                    action: { permissions.openAccessibilitySettings() }
-                )
                 statusRow(
                     title: "Location (needed to read Wi-Fi name)",
                     isOk: permissions.locationGranted,
@@ -23,29 +20,45 @@ struct GeneralTab: View {
                 )
             }
 
-            Section("Color Filters shortcut") {
-                if poster.shortcut != nil {
-                    Label("Detected", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                } else {
-                    HStack {
-                        Label("Not configured", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                        Spacer()
-                        Button("Open Keyboard Shortcuts") {
-                            permissions.openKeyboardShortcutSettings()
-                        }
+            Section("Apple Shortcuts") {
+                Text("Create two Shortcuts in the Shortcuts app that turn the Color Filter on and off, then pick them here.")
+                    .font(.caption).foregroundStyle(.secondary)
+
+                LabeledContent("Turn on shortcut") {
+                    shortcutPicker(selection: $settings.shortcutOnName)
+                }
+                LabeledContent("Turn off shortcut") {
+                    shortcutPicker(selection: $settings.shortcutOffName)
+                }
+                HStack {
+                    Button("Refresh list") {
+                        Task { await runner.refreshList() }
                     }
-                    Text("Set a shortcut for Toggle Color Filters under Accessibility, then return here.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    Button("Re-check") { poster.reload() }
+                    Button("Open Shortcuts app") {
+                        NSWorkspace.shared.open(URL(string: "shortcuts://")!)
+                    }
+                    Spacer()
+                    Button("Test on") { _ = runner.run(settings.shortcutOnName) }
+                    Button("Test off") { _ = runner.run(settings.shortcutOffName) }
+                }
+
+                shortcutAvailabilityRow(name: settings.shortcutOnName, label: "On")
+                shortcutAvailabilityRow(name: settings.shortcutOffName, label: "Off")
+            }
+
+            Section("State") {
+                HStack {
+                    Image(systemName: reader.isOn ? "circle.fill" : "circle")
+                    Text("Filter is currently \(reader.isOn ? "ON" : "OFF")")
+                    Spacer()
+                    Button("Re-read") { reader.refresh() }
                 }
             }
 
             Section("Behavior") {
                 Toggle("Auto-disable filter when no rule matches",
-                       isOn: $filterController.autoDisableEnabled)
-                Button("Reset state (clear manual override)") {
+                       isOn: $settings.autoDisableEnabled)
+                Button("Reset manual override") {
                     filterController.resetState()
                 }
             }
@@ -55,6 +68,34 @@ struct GeneralTab: View {
             }
         }
         .padding(.trailing, 8)
+    }
+
+    @ViewBuilder
+    private func shortcutPicker(selection: Binding<String>) -> some View {
+        if runner.availableShortcuts.isEmpty {
+            TextField("Shortcut name", text: selection)
+        } else {
+            Picker("", selection: selection) {
+                if !runner.availableShortcuts.contains(selection.wrappedValue) {
+                    Text("\(selection.wrappedValue) (not found)").tag(selection.wrappedValue)
+                }
+                ForEach(runner.availableShortcuts, id: \.self) { name in
+                    Text(name).tag(name)
+                }
+            }
+            .labelsHidden()
+        }
+    }
+
+    @ViewBuilder
+    private func shortcutAvailabilityRow(name: String, label: String) -> some View {
+        let exists = runner.availableShortcuts.contains(name)
+        HStack {
+            Image(systemName: exists ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .foregroundStyle(exists ? Color.green : Color.orange)
+            Text("\(label): \"\(name)\" \(exists ? "found" : "not found in Shortcuts")")
+                .font(.caption)
+        }
     }
 
     @ViewBuilder
