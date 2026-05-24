@@ -23,6 +23,7 @@ targets:
         excludes:
           - Info.plist
           - Greyscale.entitlements
+          - "*.unsigned.shortcut"
     dependencies:
       - package: GreyscaleCore
         product: GreyscaleCore

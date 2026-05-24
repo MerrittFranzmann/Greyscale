@@ -52,6 +52,17 @@ struct GeneralTab: View {
                 }
 
                 HStack {
+                    if BuiltInShortcuts.areBundled {
+                        Button {
+                            BuiltInShortcuts.install()
+                            Task { await runner.refreshList() }
+                        } label: {
+                            Label("Install built-in shortcuts", systemImage: "square.and.arrow.down")
+                        }
+                        .controlSize(.small)
+                        .help("Add the bundled \u{201C}Greyscale On\u{201D} and \u{201C}Greyscale Off\u{201D} shortcuts to your library")
+                    }
+
                     Button {
                         Task { await runner.refreshList() }
                     } label: {
@@ -73,7 +84,7 @@ struct GeneralTab: View {
             } header: {
                 Text("Apple Shortcuts")
             } footer: {
-                Text("Create two Shortcuts that toggle the macOS Color Filter on and off, then pick them above.")
+                Text(footerText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -116,6 +127,13 @@ struct GeneralTab: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private var footerText: String {
+        if BuiltInShortcuts.areBundled {
+            return "Click Install to add the bundled shortcuts (one Add prompt each), then pick them above."
+        }
+        return "Create two Shortcuts that toggle the macOS Color Filter on and off, then pick them above."
     }
 
     @ViewBuilder
