@@ -31,8 +31,15 @@ struct RuleEditor: View {
                         newSSID = ""
                     }
                 }
-                Button("Scan for nearby networks") {
-                    Task { await wifi.scanForNearbyNetworks() }
+                HStack {
+                    Button("Scan for nearby networks") {
+                        Task { await wifi.scanForNearbyNetworks() }
+                    }
+                    .disabled(wifi.isScanning)
+                    if wifi.isScanning {
+                        ProgressView().controlSize(.small)
+                        Text("Scanning…").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 .font(.callout)
                 Text("Leave all unchecked = any Wi-Fi (or no Wi-Fi).")

@@ -33,17 +33,26 @@ final class WiFiWatcher: NSObject, ObservableObject, CWEventDelegate {
         Task { @MainActor in self.refresh() }
     }
 
+    @Published private(set) var isScanning: Bool = false
+
     /// Triggers a scan to populate `knownNetworks` with nearby SSIDs (used by the rule editor).
+    /// Runs the blocking scan off the main actor so the UI stays responsive.
     func scanForNearbyNetworks() async {
-        guard let iface = client.interface() else { return }
-        do {
-            let networks = try iface.scanForNetworks(withSSID: nil)
-            let ssids = networks.compactMap { $0.ssid }
-            for s in ssids where !knownNetworks.contains(s) {
-                knownNetworks.append(s)
+        guard !isScanning, let iface = client.interface() else { return }
+        isScanning = true
+        defer { isScanning = false }
+
+        let ssids: [String] = await Task.detached(priority: .userInitiated) {
+            do {
+                let networks = try iface.scanForNetworks(withSSID: nil)
+                return networks.compactMap { $0.ssid }
+            } catch {
+                return []
             }
-        } catch {
-            // Scanning can fail (no Wi-Fi, off, etc.) — non-fatal.
+        }.value
+
+        for s in ssids where !knownNetworks.contains(s) {
+            knownNetworks.append(s)
         }
     }
 }
