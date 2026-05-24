@@ -8,8 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		037006BE0686B90C9E5D7B89 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC997227F553AB237732F792 /* AppDelegate.swift */; };
+		0D6320744C3AA59E96293336 /* Greyscale On.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = ED7B503E31BCF775EA78A955 /* Greyscale On.shortcut */; };
 		0D90E0CE393A637EC76E3D88 /* ContextMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18664A8C8EC689062FE94F96 /* ContextMonitor.swift */; };
 		0DE9F54F5742B247787ADF8A /* ShortcutRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56B86F7524AC02A0A4421E86 /* ShortcutRunner.swift */; };
+		153241A2AAD9CE4A0186AE3B /* Greyscale Off.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = 8C4366126C9EB9733C896FBC /* Greyscale Off.shortcut */; };
 		3FDAA55633829808B7FF4E3A /* WiFiWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B73C12574F817B2A4456AE0 /* WiFiWatcher.swift */; };
 		450B71FA3B7A6E502840A10E /* LaunchAtLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24EEA442436E6476DFA36D62 /* LaunchAtLogin.swift */; };
 		48A732A1E7ABABB30C0FE68C /* RuleEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38901F49FD81F285E50FD141 /* RuleEditor.swift */; };
@@ -48,8 +50,10 @@
 		6DDA5E66F55CF40F2E62F430 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		7006F490DEF4DDB0DDE3D9ED /* StateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateStore.swift; sourceTree = "<group>"; };
 		7E79A77A9EA7002339C7D12D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		8C4366126C9EB9733C896FBC /* Greyscale Off.shortcut */ = {isa = PBXFileReference; path = "Greyscale Off.shortcut"; sourceTree = "<group>"; };
 		D1CCC1907C2F24A5697CB6C5 /* GreyscaleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreyscaleApp.swift; sourceTree = "<group>"; };
 		ED2ECE1FD2AB7158DD4DD134 /* RulesTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RulesTab.swift; sourceTree = "<group>"; };
+		ED7B503E31BCF775EA78A955 /* Greyscale On.shortcut */ = {isa = PBXFileReference; path = "Greyscale On.shortcut"; sourceTree = "<group>"; };
 		F140C78DCC7F811928BAD02C /* GreyscaleCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GreyscaleCore; path = GreyscaleCore; sourceTree = SOURCE_ROOT; };
 		F72271414A9A2F203051233F /* PermissionsHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsHelper.swift; sourceTree = "<group>"; };
 		FC997227F553AB237732F792 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -101,6 +105,7 @@
 				B1C6CCCA7F5EC497B214AC3F /* Context */,
 				C0689AA66479015F678CE69E /* Engine */,
 				046B08E47176176D8AF160F5 /* Permissions */,
+				A47CC9B866693BB7ACD10CC3 /* Resources */,
 				12BF84F3DF716CFFF23F1DF4 /* Stores */,
 				F6B1E2E00A24D452048E9C33 /* UI */,
 			);
@@ -113,6 +118,15 @@
 				FC997227F553AB237732F792 /* AppDelegate.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		A47CC9B866693BB7ACD10CC3 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8C4366126C9EB9733C896FBC /* Greyscale Off.shortcut */,
+				ED7B503E31BCF775EA78A955 /* Greyscale On.shortcut */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		B1C6CCCA7F5EC497B214AC3F /* Context */ = {
@@ -175,6 +189,7 @@
 			buildConfigurationList = 9DC12C63FA6625C4D1DECEC9 /* Build configuration list for PBXNativeTarget "Greyscale" */;
 			buildPhases = (
 				E447D435033D477DBCF27D92 /* Sources */,
+				C4E0F3BED791BAAFE768D183 /* Resources */,
 				0F291F3268F7F4DE90EC57A0 /* Frameworks */,
 			);
 			buildRules = (
@@ -224,6 +239,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C4E0F3BED791BAAFE768D183 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				153241A2AAD9CE4A0186AE3B /* Greyscale Off.shortcut in Resources */,
+				0D6320744C3AA59E96293336 /* Greyscale On.shortcut in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		E447D435033D477DBCF27D92 /* Sources */ = {

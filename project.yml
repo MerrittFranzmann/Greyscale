@@ -18,12 +18,10 @@ targets:
       - path: Greyscale
         excludes:
           - Resources
-    resources:
-      - path: Greyscale/Resources
-        excludes:
-          - Info.plist
-          - Greyscale.entitlements
-          - "*.unsigned.shortcut"
+      - path: Greyscale/Resources/Greyscale On.shortcut
+        buildPhase: resources
+      - path: Greyscale/Resources/Greyscale Off.shortcut
+        buildPhase: resources
     dependencies:
       - package: GreyscaleCore
         product: GreyscaleCore
