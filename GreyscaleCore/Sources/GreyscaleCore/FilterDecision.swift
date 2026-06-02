@@ -1,63 +1,99 @@
 import Foundation
 
+public enum FilterAction: Hashable, Sendable {
+    case none
+    case turnOn
+    case turnOff
+}
+
 public struct FilterDecisionInput: Hashable, Sendable {
     public var desired: Bool
-    public var modeled: Bool
+    public var actualOn: Bool
     public var lastDesired: Bool
-    public var manualOverride: Bool
+    public var now: Date
+    public var snoozeUntil: Date?
+    public var disabledUntil: Date?
     public var autoDisableEnabled: Bool
 
-    public init(desired: Bool, modeled: Bool, lastDesired: Bool, manualOverride: Bool, autoDisableEnabled: Bool) {
+    public init(
+        desired: Bool,
+        actualOn: Bool,
+        lastDesired: Bool,
+        now: Date,
+        snoozeUntil: Date?,
+        disabledUntil: Date?,
+        autoDisableEnabled: Bool
+    ) {
         self.desired = desired
-        self.modeled = modeled
+        self.actualOn = actualOn
         self.lastDesired = lastDesired
-        self.manualOverride = manualOverride
+        self.now = now
+        self.snoozeUntil = snoozeUntil
+        self.disabledUntil = disabledUntil
         self.autoDisableEnabled = autoDisableEnabled
     }
 }
 
 public struct FilterDecisionOutput: Hashable, Sendable {
-    public var shouldToggle: Bool
-    public var newModeled: Bool
+    public var action: FilterAction
     public var newLastDesired: Bool
-    public var newManualOverride: Bool
+    public var newSnoozeUntil: Date?
+    public var newDisabledUntil: Date?
 }
 
 public enum FilterDecision {
+    /// Precedence: disabled-until-tomorrow > snooze > normal rules.
     public static func decide(_ input: FilterDecisionInput) -> FilterDecisionOutput {
-        var manualOverride = input.manualOverride
-        let isTransition = input.desired != input.lastDesired
-        if isTransition { manualOverride = false }
+        // 1. Expire passed deadlines.
+        var snoozeUntil = input.snoozeUntil
+        if let s = snoozeUntil, input.now >= s { snoozeUntil = nil }
+        var disabledUntil = input.disabledUntil
+        if let d = disabledUntil, input.now >= d { disabledUntil = nil }
 
-        // If auto-disable is off, only ever toggle on (never off via rules).
+        // 2. A fresh off->on rule transition clears an active snooze (genuine new arrival).
+        let isFreshOnTransition = input.desired && !input.lastDesired
+        if isFreshOnTransition { snoozeUntil = nil }
+
+        let newLastDesired = input.desired
+
+        // 3. Hard override: never auto-enable, never force-off.
+        if disabledUntil != nil {
+            return FilterDecisionOutput(
+                action: .none,
+                newLastDesired: newLastDesired,
+                newSnoozeUntil: nil,
+                newDisabledUntil: disabledUntil
+            )
+        }
+
+        // 4. Snooze active: suppress re-enable.
+        if snoozeUntil != nil {
+            return FilterDecisionOutput(
+                action: .none,
+                newLastDesired: newLastDesired,
+                newSnoozeUntil: snoozeUntil,
+                newDisabledUntil: nil
+            )
+        }
+
+        // 5. Normal evaluation.
         var effectiveDesired = input.desired
         if !input.autoDisableEnabled && input.desired == false {
-            effectiveDesired = input.modeled
+            effectiveDesired = input.actualOn
         }
 
-        if manualOverride {
-            return FilterDecisionOutput(
-                shouldToggle: false,
-                newModeled: input.modeled,
-                newLastDesired: input.desired,
-                newManualOverride: true
-            )
-        }
-
-        if effectiveDesired == input.modeled {
-            return FilterDecisionOutput(
-                shouldToggle: false,
-                newModeled: input.modeled,
-                newLastDesired: input.desired,
-                newManualOverride: false
-            )
+        let action: FilterAction
+        if effectiveDesired == input.actualOn {
+            action = .none
+        } else {
+            action = effectiveDesired ? .turnOn : .turnOff
         }
 
         return FilterDecisionOutput(
-            shouldToggle: true,
-            newModeled: effectiveDesired,
-            newLastDesired: input.desired,
-            newManualOverride: false
+            action: action,
+            newLastDesired: newLastDesired,
+            newSnoozeUntil: nil,
+            newDisabledUntil: nil
         )
     }
 }
