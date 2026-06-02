@@ -12,11 +12,15 @@ final class AppSettings: ObservableObject {
     @Published var autoDisableEnabled: Bool {
         didSet { UserDefaults.standard.set(autoDisableEnabled, forKey: Keys.autoDisable) }
     }
+    @Published var snoozeDurationMinutes: Int {
+        didSet { UserDefaults.standard.set(snoozeDurationMinutes, forKey: Keys.snoozeDuration) }
+    }
 
     private enum Keys {
         static let shortcutOn = "shortcutOnName"
         static let shortcutOff = "shortcutOffName"
         static let autoDisable = "autoDisableEnabled"
+        static let snoozeDuration = "snoozeDurationMinutes"
     }
 
     init() {
@@ -24,5 +28,6 @@ final class AppSettings: ObservableObject {
         self.shortcutOnName = d.string(forKey: Keys.shortcutOn) ?? "Greyscale On"
         self.shortcutOffName = d.string(forKey: Keys.shortcutOff) ?? "Greyscale Off"
         self.autoDisableEnabled = d.object(forKey: Keys.autoDisable) as? Bool ?? true
+        self.snoozeDurationMinutes = d.object(forKey: Keys.snoozeDuration) as? Int ?? 20
     }
 }
