@@ -10,6 +10,7 @@ struct GreyscaleApp: App {
                 .environmentObject(appDelegate.ruleStore)
                 .environmentObject(appDelegate.filterController)
                 .environmentObject(appDelegate.reader)
+                .environmentObject(appDelegate.settings)
         } label: {
             Image(systemName: appDelegate.reader.isOn ? "circle.fill" : "circle")
         }

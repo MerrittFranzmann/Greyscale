@@ -5,6 +5,7 @@ struct MenuBarView: View {
     @EnvironmentObject var ruleStore: RuleStore
     @EnvironmentObject var filterController: FilterController
     @EnvironmentObject var reader: GrayscaleStateReader
+    @EnvironmentObject var settings: AppSettings
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
@@ -17,6 +18,12 @@ struct MenuBarView: View {
 
         Button(reader.isOn ? "Turn Filter Off" : "Turn Filter On") {
             filterController.userToggledManually()
+        }
+
+        if reader.isOn {
+            Button("Snooze (\(settings.snoozeDurationMinutes) min)") {
+                filterController.snooze()
+            }
         }
 
         Divider()
@@ -53,8 +60,12 @@ struct MenuBarView: View {
     }
 
     private var secondaryStatus: String {
-        if filterController.manualOverrideActive {
-            return "Manual override"
+        if filterController.isDisabledUntilTomorrow {
+            return "Disabled until tomorrow"
+        }
+        if filterController.isSnoozed, let until = filterController.snoozeUntil {
+            let mins = max(0, Int(ceil(until.timeIntervalSinceNow / 60)))
+            return "Snoozed \u{2014} \(mins) min left"
         }
         if let rule = filterController.lastMatchingRuleName {
             return "Matching rule: \(rule)"
