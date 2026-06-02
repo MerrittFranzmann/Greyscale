@@ -101,6 +101,11 @@ final class FilterController: ObservableObject {
     // MARK: - User actions
 
     /// User pressed the menu bar Turn Filter On/Off item.
+    ///
+    /// Note: turning the filter on here does NOT clear an active "disabled until
+    /// tomorrow" hard override — by design it only stops auto-enabling, so the
+    /// filter stays on without the app fighting it, and the override remains armed
+    /// until midnight or an explicit `resumeNow()`.
     func userToggledManually() {
         let newState = !reader.isOn
         applyState(newState)
@@ -114,6 +119,10 @@ final class FilterController: ObservableObject {
     }
 
     /// Menu bar Snooze: turn grayscale off and arm a fresh snooze.
+    ///
+    /// Unlike the inferred snooze in `userToggledManually()`, this is a deliberate
+    /// user gesture, so it arms unconditionally (it does not require a rule to
+    /// currently want grayscale on).
     func snooze() {
         applyState(false)
         snoozeUntil = Date().addingTimeInterval(snoozeInterval)
@@ -178,7 +187,7 @@ final class FilterController: ObservableObject {
             Task { @MainActor in self?.requestReevaluation() }
         }
         wakeWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + next.timeIntervalSinceNow, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + next.timeIntervalSince(now), execute: work)
     }
 
     private func persist() {
