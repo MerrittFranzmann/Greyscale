@@ -69,6 +69,13 @@ final class FilterDecisionTests: XCTestCase {
         XCTAssertNil(out.newSnoozeUntil)
     }
 
+    func test_snooze_suppressesTurnOff_leavingFilterOn() {
+        let s = future(600)
+        let out = FilterDecision.decide(input(desired: false, actualOn: true, lastDesired: false, snoozeUntil: s))
+        XCTAssertEqual(out.action, .none)
+        XCTAssertEqual(out.newSnoozeUntil, s)
+    }
+
     // MARK: Hard override
 
     func test_hardOverrideActive_suppressesEnable() {
@@ -96,6 +103,14 @@ final class FilterDecisionTests: XCTestCase {
         XCTAssertEqual(out.action, .none)
         XCTAssertNil(out.newSnoozeUntil)
         XCTAssertEqual(out.newDisabledUntil, d)
+    }
+
+    func test_hardOverride_doesNotForceOff_whenRulesWantOff() {
+        let d = future(3600)
+        let out = FilterDecision.decide(input(desired: false, actualOn: true, lastDesired: true, disabledUntil: d))
+        XCTAssertEqual(out.action, .none)
+        XCTAssertEqual(out.newDisabledUntil, d)
+        XCTAssertNil(out.newSnoozeUntil)
     }
 
     func test_newLastDesired_alwaysTracksDesired() {

@@ -66,7 +66,7 @@ public enum FilterDecision {
             )
         }
 
-        // 4. Snooze active: suppress re-enable.
+        // 4. Snooze active: leave the filter as-is (suppress both re-enable and turn-off).
         if snoozeUntil != nil {
             return FilterDecisionOutput(
                 action: .none,
