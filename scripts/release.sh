@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Required environment variables:
-#   NOTARY_APPLE_ID         - Apple ID email
-#   NOTARY_TEAM_ID          - Developer team ID
-#   NOTARY_PASSWORD         - App-specific password
+# Notarization uses a stored notarytool keychain profile (no secrets in env).
+# Create it once with:
+#   xcrun notarytool store-credentials "$NOTARY_PROFILE" \
+#     --apple-id <your-apple-id> --team-id <your-team-id>
+# Override the profile name by exporting NOTARY_PROFILE before running.
+NOTARY_PROFILE="${NOTARY_PROFILE:-greyscale}"
 
 PROJECT="Greyscale.xcodeproj"
 SCHEME="Greyscale"
@@ -16,10 +18,17 @@ EXPORT_OPTIONS="scripts/ExportOptions.plist"
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 
+# The .xcodeproj is generated from project.yml and is gitignored.
+if command -v xcodegen >/dev/null 2>&1; then
+  echo "==> Generating Xcode project"
+  xcodegen generate
+fi
+
 echo "==> Archiving"
 xcodebuild -project "$PROJECT" -scheme "$SCHEME" \
   -configuration Release \
   -archivePath "$ARCHIVE_PATH" \
+  -allowProvisioningUpdates \
   archive
 
 echo "==> Exporting"
@@ -35,11 +44,9 @@ echo "==> Zipping for notarization"
 ZIP="$BUILD_DIR/Greyscale.zip"
 ditto -c -k --keepParent "$APP" "$ZIP"
 
-echo "==> Submitting to notary"
+echo "==> Submitting to notary (profile: $NOTARY_PROFILE)"
 xcrun notarytool submit "$ZIP" \
-  --apple-id "$NOTARY_APPLE_ID" \
-  --team-id "$NOTARY_TEAM_ID" \
-  --password "$NOTARY_PASSWORD" \
+  --keychain-profile "$NOTARY_PROFILE" \
   --wait
 
 echo "==> Stapling"
