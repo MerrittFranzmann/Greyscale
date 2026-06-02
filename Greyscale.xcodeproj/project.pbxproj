@@ -30,6 +30,7 @@
 		E01E8BFB196091FD4351CD66 /* GreyscaleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CCC1907C2F24A5697CB6C5 /* GreyscaleApp.swift */; };
 		E4FB47B3F6DFF8ED5B36F8DF /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61F5CED821E09234676B6CCD /* MenuBarView.swift */; };
 		E9986844BFA90713CA7CE547 /* PermissionsHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = F72271414A9A2F203051233F /* PermissionsHelper.swift */; };
+		EFB6F9718ACC895BE406FBEA /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = B09FC115130FE2FCEDB3C42A /* AppIcon.icns */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,6 +52,7 @@
 		7006F490DEF4DDB0DDE3D9ED /* StateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateStore.swift; sourceTree = "<group>"; };
 		7E79A77A9EA7002339C7D12D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		8C4366126C9EB9733C896FBC /* Greyscale Off.shortcut */ = {isa = PBXFileReference; path = "Greyscale Off.shortcut"; sourceTree = "<group>"; };
+		B09FC115130FE2FCEDB3C42A /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		D1CCC1907C2F24A5697CB6C5 /* GreyscaleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreyscaleApp.swift; sourceTree = "<group>"; };
 		ED2ECE1FD2AB7158DD4DD134 /* RulesTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RulesTab.swift; sourceTree = "<group>"; };
 		ED7B503E31BCF775EA78A955 /* Greyscale On.shortcut */ = {isa = PBXFileReference; path = "Greyscale On.shortcut"; sourceTree = "<group>"; };
@@ -123,6 +125,7 @@
 		A47CC9B866693BB7ACD10CC3 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				B09FC115130FE2FCEDB3C42A /* AppIcon.icns */,
 				8C4366126C9EB9733C896FBC /* Greyscale Off.shortcut */,
 				ED7B503E31BCF775EA78A955 /* Greyscale On.shortcut */,
 			);
@@ -246,6 +249,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EFB6F9718ACC895BE406FBEA /* AppIcon.icns in Resources */,
 				153241A2AAD9CE4A0186AE3B /* Greyscale Off.shortcut in Resources */,
 				0D6320744C3AA59E96293336 /* Greyscale On.shortcut in Resources */,
 			);
