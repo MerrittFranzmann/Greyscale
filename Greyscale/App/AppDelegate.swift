@@ -19,7 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         settings: settings,
         runner: runner,
         reader: reader,
-        ruleStore: ruleStore
+        ruleStore: ruleStore,
+        requestReevaluation: { [weak self] in self?.timeTicker.fireNow() }
     )
 
     private var cancellables: Set<AnyCancellable> = []
