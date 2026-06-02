@@ -114,11 +114,32 @@ struct GeneralTab: View {
                 Toggle("Auto-disable filter when no rule matches",
                        isOn: $settings.autoDisableEnabled)
 
-                LabeledContent("Manual override") {
-                    Button("Reset") { filterController.resetState() }
+                LabeledContent {
+                    Stepper(value: $settings.snoozeDurationMinutes, in: 1...240) {
+                        Text("\(settings.snoozeDurationMinutes) min")
+                            .monospacedDigit()
+                    }
+                    .frame(maxWidth: 160)
+                } label: {
+                    Text("Re-enable after")
+                    Text("If you turn grayscale off while a rule wants it on, it comes back after this long.")
+                }
+
+                LabeledContent("Disable until tomorrow") {
+                    if filterController.isDisabledUntilTomorrow {
+                        HStack(spacing: 8) {
+                            Text("Disabled until 12:00 AM")
+                                .foregroundStyle(.secondary)
+                            Button("Resume now") { filterController.resumeNow() }
+                                .controlSize(.small)
+                        }
+                    } else {
+                        Button("Disable until tomorrow") {
+                            filterController.disableUntilTomorrow()
+                        }
                         .controlSize(.small)
-                        .disabled(!filterController.manualOverrideActive)
-                        .help("Clear any manual on/off override so rules take effect again")
+                        .help("Turn grayscale off and keep it off until tomorrow (local midnight)")
+                    }
                 }
             }
 
